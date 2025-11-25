@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>강민경 찐맛집 대동여지도</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #FF8787;
+            --bg: #F0F2F5;
+            --card-bg: #FFFFFF;
+            --text: #212529;
+            --sub-text: #868E96;
+            --border: #dee2e6;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 40px;
+            line-height: 1.5;
+        }
+        
+        /* 헤더 스타일 */
+        .header {
+            background-color: var(--card-bg);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-size: 22px;
+            margin: 0 0 5px 0;
+        }
+        
+        .header p {
+            color: var(--sub-text);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* 네비게이션 탭 */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding: 0 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .nav-item {
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background-color: #f1f3f5;
+            color: #495057;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border: none;
+        }
+        
+        .nav-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        /* 컨테이너 */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 섹션 타이틀 */
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            padding: 15px 0 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            scroll-margin-top: 120px;
+        }
+
+        /* 카드 스타일 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+        
+        /* 뱃지 */
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #495057;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border);
+        }
+        
+        .badge.price { 
+            color: #d6336c; 
+            background-color: #fff0f6; 
+            border-color: #fcc2d7; 
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        
+        .location {
+            font-size: 13px;
+            color: var(--sub-text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        /* 메뉴 박스 */
+        .menu-box {
+            background-color: #FFF5F5;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .menu-head {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .menu-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #343a40;
+        }
+        
+        .desc {
+            font-size: 13px;
+            color: #495057;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* 버튼 */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            color: white;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .btn:hover { 
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+        
+        .btn-naver { background-color: #03C75A; }
+        .btn-kakao { background-color: #FEE500; color: #000000; }
+
+        /* 푸터 */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 다크모드 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --card-bg: #1E1E1E;
+                --text: #e0e0e0;
+                --sub-text: #999;
+                --border: #333;
+            }
+            
+            .header h1 { color: var(--secondary); }
+            .menu-box { 
+                background-color: #2C2C2C; 
+                border-left-color: var(--secondary); 
+            }
+            .menu-text { color: #e0e0e0; }
+            .badge { 
+                background-color: #333; 
+                border-color: #444; 
+                color: #ccc; 
+            }
+            .badge.price { 
+                background-color: #431407; 
+                color: #FDBA74; 
+                border-color: #662e14; 
+            }
+            .nav-item { 
+                background-color: #333; 
+                color: #ccc; 
+            }
+            .nav-item:hover {
+                background-color: #444;
+            }
+            .desc {
+                background-color: #2C2C2C;
+                color: #ccc;
+            }
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍷 강민경 맛집 대동여지도</h1>
+        <p>믿고 먹는 걍밍경 Pick 전체 리스트</p>
+        <div class="nav-tabs">
+            <a href="#gangnam" class="nav-item" data-section="gangnam">강남권</a>
+            <a href="#gangbuk" class="nav-item" data-section="gangbuk">강북권</a>
+            <a href="#local" class="nav-item" data-section="local">지방/기타</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div id="gangnam" class="section-title">🏙️ 강남권 (신사/압구정/청담)</div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">중식</span>
+                <span class="badge price">3~4만원대</span>
+            </div>
+            <div class="title">무탄 압구정본점</div>
+            <div class="location">📍 서울 강남구 논현로176길 22</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">스테이크 트러플 자장면, 고추 유린기</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/무탄%20압구정본점" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/무탄%20압구정본점" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식(소고기)</span>
+                <span class="badge price">2만원대(식사)</span>
+            </div>
+            <div class="title">영천영화 청담점</div>
+            <div class="location">📍 서울 강남구 도산대로90길 3</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">한우 육회 비빔밥 (찌개포함)</div>
+            </div>
+            <div class="desc">"입맛 없을 때 가는 곳"이라며 극찬. 비빔밥이 예술.</div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/청담%20영천영화" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/청담%20영천영화" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">이탈리안</span>
+                <span class="badge price">2~3만원대</span>
+            </div>
+            <div class="title">그랑씨엘</div>
+            <div class="location">📍 서울 강남구 도산대로45길 16-6</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">엔초비 오일 파스타</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/그랑씨엘" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/그랑씨엘" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">중식</span>
+                <span class="badge price">2~4만원대</span>
+            </div>
+            <div class="title">송쉐프 본점</div>
+            <div class="location">📍 서울 강남구 도산대로1길 40</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">육즙 돼지고기 탕수육, 어향동고</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/송쉐프%20본점" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/송쉐프%20본점" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">일식(소바)</span>
+                <span class="badge price">2~3만원대</span>
+            </div>
+            <div class="title">미미면가</div>
+            <div class="location">📍 서울 강남구 강남대로160길 29</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">성게알(우니) 냉소바, 새우튀김</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/미미면가" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/미미면가" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">디저트</span>
+                <span class="badge price">1만원 내외</span>
+            </div>
+            <div class="title">미니마이즈</div>
+            <div class="location">📍 서울 용산구/강남구 (지점확인)</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">쌀푸딩, 글루텐프리 케이크</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/미니마이즈" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/미니마이즈" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+
+        <div id="gangbuk" class="section-title">🌉 강북권 (약수/용산/종로)</div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식(돼지고기)</span>
+                <span class="badge price">3~5만원대</span>
+            </div>
+            <div class="title">금돼지식당</div>
+            <div class="location">📍 서울 중구 다산로 149</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">본삼겹, 등목살 + 바질쌈(필수)</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/금돼지식당" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/금돼지식당" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식(돼지고기)</span>
+                <span class="badge price">3~4만원대</span>
+            </div>
+            <div class="title">남영돈</div>
+            <div class="location">📍 서울 용산구 한강대로80길 17</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">아삭아삭 항정살, 쫀득가브리살</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/남영돈" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/남영돈" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식</span>
+                <span class="badge price">2~3만원대</span>
+            </div>
+            <div class="title">약수동 춘천막국수</div>
+            <div class="location">📍 서울 중구 다산로10길 6</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">이북식 찜닭, 비빔 막국수</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/약수동춘천막국수" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/약수동춘천막국수" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">가정식</span>
+                <span class="badge price">2~3만원대</span>
+            </div>
+            <div class="title">빠르크 (Parc)</div>
+            <div class="location">📍 서울 용산구 이태원로54길 26</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">제철 밥상 세트 (집밥 스타일)</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/한남동%20빠르크" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/한남동%20빠르크" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식(안주)</span>
+                <span class="badge price">2~3만원대</span>
+            </div>
+            <div class="title">충무로 쭈꾸미 불고기</div>
+            <div class="location">📍 서울 중구 퇴계로31길 11</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">쭈꾸미 숯불구이, 관자(가이바시)</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/충무로쭈꾸미불고기" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/충무로쭈꾸미불고기" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식</span>
+                <span class="badge price">1~2만원대</span>
+            </div>
+            <div class="title">깡통만두</div>
+            <div class="location">📍 서울 종로구 북촌로2길 5-6</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">비빔국수, 손만두전골</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/깡통만두" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/깡통만두" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+
+        <div id="local" class="section-title">🚌 지방 (대구)</div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">한식(생고기)</span>
+                <span class="badge price">3~5만원대</span>
+            </div>
+            <div class="title">왕거미식당 (대구)</div>
+            <div class="location">📍 대구 중구 국채보상로 696-8</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">뭉티기(생고기), 오드레기</div>
+            </div>
+            <div class="desc">대구 갈 때마다 들르는 찐단골집. 소스가 일품.</div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/대구%20왕거미식당" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/대구%20왕거미식당" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge-group">
+                <span class="badge">분식</span>
+                <span class="badge price">1만원 미만</span>
+            </div>
+            <div class="title">중앙떡볶이 (대구)</div>
+            <div class="location">📍 대구 중구 동성로2길 81</div>
+            <div class="menu-box">
+                <div class="menu-head">MUST EAT</div>
+                <div class="menu-text">쌀떡볶이 + 납작만두 세트</div>
+            </div>
+            <div class="btn-group">
+                <a href="https://map.naver.com/v5/search/대구%20중앙떡볶이" target="_blank" rel="noopener noreferrer" class="btn btn-naver">네이버</a>
+                <a href="https://map.kakao.com/link/search/대구%20중앙떡볶이" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">카카오</a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Created by Gemini | Improved by Claude
+    </div>
+
+    <script>
+        // 네비게이션 기능 구현
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section-title');
+            
+            // 네비게이션 클릭 이벤트
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 모든 active 클래스 제거
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    
+                    // 클릭한 항목에 active 추가
+                    this.classList.add('active');
+                    
+                    // 해당 섹션으로 스크롤
+                    const targetId = this.getAttribute('data-section');
+                    const targetSection = document.getElementById(targetId);
+                    
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // 스크롤 시 자동으로 active 탭 전환
+            const observerOptions = {
+                root: null,
+                rootMargin: '-120px 0px -60% 0px',
+                threshold: 0
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.id;
+                        navItems.forEach(nav => {
+                            nav.classList.remove('active');
+                            if (nav.getAttribute('data-section') === id) {
+                                nav.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+            
+            sections.forEach(section => observer.observe(section));
+            
+            // 초기 활성화 (첫 번째 탭)
+            if (navItems.length > 0) {
+                navItems[0].classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
